@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "fanzines-app",
+    "name": "Fanzine Fútbol",
     "slug": "fanzines-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.fanzinesapp"
@@ -24,11 +24,19 @@
     },
     "plugins": [
       [
-        "@viro-community/react-viro",
+        "@reactvision/react-viro",
         {
-          "cameraPermissionText": "Se requiere acceso a la cámara para escanear las páginas del fanzine."
+          "ios": {
+            "cameraUsagePermission": "Se requiere acceso a la cámara para escanear las páginas del fanzine."
+          },
+          "android": {
+            "xRMode": [
+              "AR"
+            ]
+          }
         }
       ]
-    ]
+    ],
+    "backgroundColor": "#0a0e14"
   }
 }

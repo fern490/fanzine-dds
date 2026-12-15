@@ -1,13 +1,12 @@
 import React from "react";
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-} from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function HomePage({ iniciar }) {
+// Pantalla de bienvenida. Cuando Diseño Multimedial entregue la identidad
+// visual (logo / tapa), se puede agregar acá con un <Image> de react-native.
+export default function HomePage({ navigation }) {
+  const iniciar = () => navigation.navigate("Camara");
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -26,7 +25,7 @@ export default function HomePage({ iniciar }) {
             2. Presioná "Iniciar Experiencia" para activar la cámara.
           </Text>
           <Text style={styles.cardPaso}>
-            3. Apuntá a las páginas para ver las jugadas en Realidad Aumentada.
+            3. Apuntá a las páginas con el sello RA (2, 4 y 6) y mirá cada táctica en 3D.
           </Text>
         </View>
 
@@ -37,6 +36,9 @@ export default function HomePage({ iniciar }) {
         >
           <Text style={styles.btnTexto}>INICIAR EXPERIENCIA</Text>
         </TouchableOpacity>
+        <Text style={styles.pie}>
+          Proyecto Interáreas · Comunicación · Diseño Multimedial · Desarrollo de Sistemas
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -84,6 +86,12 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     borderRadius: 10,
     alignItems: "center",
+  },
+  pie: {
+    color: "#5c6b7a",
+    fontSize: 11,
+    textAlign: "center",
+    marginTop: -8,
   },
   btnTexto: {
     color: "#0a0e14",

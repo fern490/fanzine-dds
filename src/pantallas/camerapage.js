@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
 import { URL_RA } from '../config';
 import { colores } from '../tema';
@@ -99,6 +100,7 @@ export default function CameraPage({ navigation }) {
 
   return (
     <View style={styles.contenedor}>
+      <StatusBar style="light" />
       <WebView
         source={{ uri: URL_RA }}
         style={styles.contenedor}

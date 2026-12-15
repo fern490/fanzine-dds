@@ -8,7 +8,13 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.fanzinesapp"
+      "bundleIdentifier": "com.fanzinesapp",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos",
+        "NSPhotoLibraryAddUsageDescription": "Allow $(PRODUCT_NAME) to save photos",
+        "NSCameraUsageDescription": "Se requiere acceso a la cámara para escanear las páginas del fanzine.",
+        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use your microphone"
+      }
     },
     "android": {
       "package": "com.fanzinesapp",
@@ -37,6 +43,12 @@
         }
       ]
     ],
-    "backgroundColor": "#0a0e14"
+    "backgroundColor": "#0a0e14",
+    "extra": {
+      "eas": {
+        "projectId": "0e1c39e0-5693-4110-a2fb-8aec3cef403c"
+      }
+    },
+    "owner": "dfernandov"
   }
 }

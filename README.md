@@ -3,77 +3,83 @@
 App móvil (React Native + Expo) del Proyecto Interáreas **"Fanzine Aumentado"**, parte de Desarrollo de Sistemas.
 La cámara reconoce 3 páginas del fanzine impreso y sobre cada una aparece una **pizarra táctica 3D animada** con el estilo de juego de un equipo histórico:
 
-| Página | Marcador | Equipo | Qué muestra |
+| Página | Imagen | Equipo | Qué muestra |
 |---|---|---|---|
-| 2 | `barcelona` | Barça de Guardiola (2008–2012) | Juego de posición: triángulos, falso 9 y el hueco para el extremo |
-| 4 | `liverpool` | Liverpool de Klopp (2015–2024) | Gegenpressing: presión inmediata tras pérdida y ataque directo |
-| 6 | `inter` | Inter de Herrera (1960–1968) | Catenaccio: el líbero corta y sale el contragolpe |
+| 2 | `pagina_barcelona.jpg` | Barça de Guardiola (2008–2012) | Juego de posición: triángulos, falso 9 y el hueco para el extremo |
+| 4 | `pagina_liverpool.jpg` | Liverpool de Klopp (2015–2024) | Gegenpressing: presión inmediata tras pérdida y ataque directo |
+| 6 | `pagina_inter.jpg` | Inter de Herrera (1960–1968) | Catenaccio: el líbero corta y sale el contragolpe |
 
-Interacción: tocar una ficha la resalta en amarillo para seguir a ese jugador; el botón **REPETIR** vuelve a mostrar la jugada. Arriba de la cancha se va explicando cada momento.
+Interacción: tocar una ficha la resalta en amarillo; el botón **REPETIR** vuelve a mostrar la jugada; abajo se va explicando cada momento.
 
-## Requisitos
+## Cómo funciona
 
-- Celular **Android con ARCore** ("Google Play Services for AR") o **iPhone con ARKit** (iPhone 6s o posterior).
-- Node 20 o posterior y, para compilar: Android Studio (Android) o Xcode en una Mac (iOS).
-- **No funciona en Expo Go**: la librería de RA (`@reactvision/react-viro`) trae código nativo, así que hay que compilar un *development build*.
+La RA es **WebAR**: corre en una página web ([`docs/ar/`](docs/ar)) con [MindAR](https://hiukim.github.io/mind-ar-js-doc/) (reconocimiento de imágenes) y A-Frame (3D). La app la abre en un `WebView` y le da permiso de cámara.
+Así funciona en **cualquier celular con cámara**, sin necesitar ARCore ni ARKit. Necesita conexión a internet.
 
-## Cómo correrla
-
-```bash
-bun install          # o: npm install  (actualiza el lockfile con la nueva librería)
-npx expo prebuild --clean
-npx expo run:android # con el celular conectado por USB y la depuración USB activada
-# en Mac, para iPhone: npx expo run:ios --device
+```
+App (React Native)                       Página de RA (GitHub Pages)
+ Inicio ─► Cámara ─► WebView  ─────────►  docs/ar/index.html
+                                           ├─ targets.mind   imágenes registradas
+                                           ├─ jugadas.js     las 3 jugadas
+                                           └─ pizarra.js     cancha 3D y animación
 ```
 
-La primera compilación tarda. Después, mientras programás, alcanza con `npx expo start` y abrir la app que ya quedó instalada.
+## Puesta en marcha
 
-## Registrar las imágenes del fanzine (lo único que falta)
+1. **Dependencias**, en la carpeta raíz:
+   ```bash
+   bun install
+   npx expo install react-native-webview
+   ```
+2. **Registrar las imágenes** (genera `docs/ar/targets.mind`, ver abajo).
+3. **Publicar la página de RA:** en GitHub → Settings → Pages → *Build and deployment*: Source **Deploy from a branch**, Branch **main**, carpeta **/docs** → Save. A los minutos queda en `https://fern490.github.io/fanzine-dds/ar/`.
+4. **Probar en el navegador del celular:** abrí esa dirección en Chrome, permití la cámara y apuntá al fanzine impreso. Si anda ahí, anda en la app.
+5. **Compilar la app** con EAS:
+   ```bash
+   eas build --platform android --profile development   # para desarrollar (necesita npx expo start)
+   eas build --platform android --profile preview       # APK que funciona solo, para la entrega
+   ```
 
-La app sólo reconoce imágenes **registradas en el código antes de abrir la cámara**. Eso está en [`src/RA/targets.js`](src/RA/targets.js).
+## Registrar las imágenes
 
-1. Exportá la imagen de cada página aumentada (la misma que vas a imprimir) y guardala en `assets/targets/` con el mismo nombre que la de prueba:
-   - `pagina_barcelona.jpg`
-   - `pagina_liverpool.jpg`
-   - `pagina_inter.jpg`
-2. Imprimí el fanzine y **medí con una regla el ancho real** de cada imagen. Si no da 5,6 cm, cambiá `anchoCm` (y `altoCm`) en `targets.js`. La pizarra 3D se adapta sola al tamaño.
-3. Volvé a compilar o recargá la app.
+La cámara sólo reconoce las imágenes que están en `docs/ar/targets.mind`.
 
-Las imágenes de prueba que ya están en el repo también aparecen en el Word del fanzine con el tamaño correcto: se puede imprimir y probar la app antes de tener las imágenes finales.
+1. Entrá al compilador oficial de MindAR: <https://hiukim.github.io/mind-ar-js-doc/tools/compile>
+2. Subí las 3 imágenes de `assets/targets/` **en este orden** (el orden es el número de cada página para la app):
+   1. `pagina_barcelona.jpg`
+   2. `pagina_liverpool.jpg`
+   3. `pagina_inter.jpg`
+3. Tocá **Start**, esperá y descargá el archivo `targets.mind`.
+4. Guardalo en `docs/ar/targets.mind`, hacé commit y push.
 
-**Qué hace a un buen marcador:** mucho detalle y contraste, nada simétrico, sin fondos lisos ni patrones que se repitan, papel mate. Un dibujo con texto funciona mucho mejor que una foto de pasto verde.
+Si cambian un dibujo del fanzine, se repite este paso con la imagen nueva (la misma que se imprime).
+Con WebAR no hace falta medir el tamaño impreso: el reconocimiento se ajusta solo.
+
+**Qué hace a un buen marcador:** mucho detalle y contraste, nada simétrico, sin fondos lisos ni patrones que se repitan, papel mate.
 
 ## Cambiar las jugadas
 
-Las tres jugadas están en [`src/RA/jugadas.js`](src/RA/jugadas.js), en coordenadas de pizarra (de -1 a 1), con la posición inicial de cada ficha, sus movimientos (cuándo arranca y cuánto dura) y los textos que aparecen. No hace falta tocar nada más.
+Las tres jugadas están en [`docs/ar/jugadas.js`](docs/ar/jugadas.js), en coordenadas de pizarra (de -1 a 1): posición inicial de cada ficha, sus movimientos (cuándo arranca y cuánto dura) y los textos. Se guarda, se hace push y la app ya muestra el cambio (no hace falta recompilar).
 
 ## Estructura
 
 ```
 App.js                      Navegación (Inicio → Cámara)
 src/
+  config.js                 Dirección de la página de RA
   tema.js                   Colores de la app
   pantallas/
     homepage.js             Pantalla de bienvenida con "Iniciar experiencia"
-    camerapage.js           Permiso de cámara + visor de RA + interfaz superpuesta
-  RA/
-    targets.js              ★ Registro de imágenes (marcadores)
-    jugadas.js              ★ Las 3 jugadas (posiciones, tiempos y textos)
-    recursos.js             Colores 3D y registro de animaciones
-    EscenaFanzine.js        Escena de RA con los 3 marcadores
-    marcadores/
-      PizarraTactica.js     Pizarra 3D animada (una por equipo)
-    componentes/            Piezas reutilizables (botón y texto 3D)
-assets/
-  targets/                  Imágenes que reconoce la cámara
+    camerapage.js           Permiso de cámara + WebView con la RA
+docs/ar/                    Página de RA (se publica con GitHub Pages)
+  index.html                Escena MindAR + interfaz
+  pizarra.js                Componente A-Frame: cancha, fichas y animación
+  jugadas.js                ★ Las 3 jugadas
+  targets.mind              ★ Imágenes registradas (se genera, ver arriba)
+assets/targets/             Imágenes de las páginas con RA (las mismas del fanzine)
+eas.json                    Perfiles de compilación (development y preview)
 ```
-
-## Ajustes finos
-
-- **Letras 3D muy grandes o muy chicas:** cambiá `ESCALA_TEXTO` en `src/RA/componentes/TextoRA.js`.
-- **No reconoce la página:** más luz, sin reflejos, acercá el celular a 15–20 cm, y revisá que `anchoCm` coincida con lo impreso.
 
 ## Versiones
 
-Expo SDK 57 · React Native 0.86 · `@reactvision/react-viro` 3.1.1 (la última compatible con RN 0.86; desde la 3.2 pide RN 0.88 / Expo 58).
-`@viro-community/react-viro` ya no se mantiene y no funciona con la New Architecture de React Native, por eso se reemplazó.
+Expo SDK 57 · React Native 0.86 · react-native-webview · MindAR 1.2.5 · A-Frame 1.5.0

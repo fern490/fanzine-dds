@@ -1,0 +1,1013 @@
+diff --git a/README.md b/README.md
+index 19216e4..c38cd83 100644
+--- a/README.md
++++ b/README.md
+@@ -3,77 +3,83 @@
+ App móvil (React Native + Expo) del Proyecto Interáreas **"Fanzine Aumentado"**, parte de Desarrollo de Sistemas.
+ La cámara reconoce 3 páginas del fanzine impreso y sobre cada una aparece una **pizarra táctica 3D animada** con el estilo de juego de un equipo histórico:
+ 
+-| Página | Marcador | Equipo | Qué muestra |
++| Página | Imagen | Equipo | Qué muestra |
+ |---|---|---|---|
+-| 2 | `barcelona` | Barça de Guardiola (2008–2012) | Juego de posición: triángulos, falso 9 y el hueco para el extremo |
+-| 4 | `liverpool` | Liverpool de Klopp (2015–2024) | Gegenpressing: presión inmediata tras pérdida y ataque directo |
+-| 6 | `inter` | Inter de Herrera (1960–1968) | Catenaccio: el líbero corta y sale el contragolpe |
++| 2 | `pagina_barcelona.jpg` | Barça de Guardiola (2008–2012) | Juego de posición: triángulos, falso 9 y el hueco para el extremo |
++| 4 | `pagina_liverpool.jpg` | Liverpool de Klopp (2015–2024) | Gegenpressing: presión inmediata tras pérdida y ataque directo |
++| 6 | `pagina_inter.jpg` | Inter de Herrera (1960–1968) | Catenaccio: el líbero corta y sale el contragolpe |
+ 
+-Interacción: tocar una ficha la resalta en amarillo para seguir a ese jugador; el botón **REPETIR** vuelve a mostrar la jugada. Arriba de la cancha se va explicando cada momento.
++Interacción: tocar una ficha la resalta en amarillo; el botón **REPETIR** vuelve a mostrar la jugada; abajo se va explicando cada momento.
+ 
+-## Requisitos
++## Cómo funciona
+ 
+-- Celular **Android con ARCore** ("Google Play Services for AR") o **iPhone con ARKit** (iPhone 6s o posterior).
+-- Node 20 o posterior y, para compilar: Android Studio (Android) o Xcode en una Mac (iOS).
+-- **No funciona en Expo Go**: la librería de RA (`@reactvision/react-viro`) trae código nativo, así que hay que compilar un *development build*.
++La RA es **WebAR**: corre en una página web ([`docs/ar/`](docs/ar)) con [MindAR](https://hiukim.github.io/mind-ar-js-doc/) (reconocimiento de imágenes) y A-Frame (3D). La app la abre en un `WebView` y le da permiso de cámara.
++Así funciona en **cualquier celular con cámara**, sin necesitar ARCore ni ARKit. Necesita conexión a internet.
+ 
+-## Cómo correrla
+-
+-```bash
+-bun install          # o: npm install  (actualiza el lockfile con la nueva librería)
+-npx expo prebuild --clean
+-npx expo run:android # con el celular conectado por USB y la depuración USB activada
+-# en Mac, para iPhone: npx expo run:ios --device
+ ```
++App (React Native)                       Página de RA (GitHub Pages)
++ Inicio ─► Cámara ─► WebView  ─────────►  docs/ar/index.html
++                                           ├─ targets.mind   imágenes registradas
++                                           ├─ jugadas.js     las 3 jugadas
++                                           └─ pizarra.js     cancha 3D y animación
++```
++
++## Puesta en marcha
+ 
+-La primera compilación tarda. Después, mientras programás, alcanza con `npx expo start` y abrir la app que ya quedó instalada.
++1. **Dependencias**, en la carpeta raíz:
++   ```bash
++   bun install
++   npx expo install react-native-webview
++   ```
++2. **Registrar las imágenes** (genera `docs/ar/targets.mind`, ver abajo).
++3. **Publicar la página de RA:** en GitHub → Settings → Pages → *Build and deployment*: Source **Deploy from a branch**, Branch **main**, carpeta **/docs** → Save. A los minutos queda en `https://fern490.github.io/fanzine-dds/ar/`.
++4. **Probar en el navegador del celular:** abrí esa dirección en Chrome, permití la cámara y apuntá al fanzine impreso. Si anda ahí, anda en la app.
++5. **Compilar la app** con EAS:
++   ```bash
++   eas build --platform android --profile development   # para desarrollar (necesita npx expo start)
++   eas build --platform android --profile preview       # APK que funciona solo, para la entrega
++   ```
+ 
+-## Registrar las imágenes del fanzine (lo único que falta)
++## Registrar las imágenes
+ 
+-La app sólo reconoce imágenes **registradas en el código antes de abrir la cámara**. Eso está en [`src/RA/targets.js`](src/RA/targets.js).
++La cámara sólo reconoce las imágenes que están en `docs/ar/targets.mind`.
+ 
+-1. Exportá la imagen de cada página aumentada (la misma que vas a imprimir) y guardala en `assets/targets/` con el mismo nombre que la de prueba:
+-   - `pagina_barcelona.jpg`
+-   - `pagina_liverpool.jpg`
+-   - `pagina_inter.jpg`
+-2. Imprimí el fanzine y **medí con una regla el ancho real** de cada imagen. Si no da 5,6 cm, cambiá `anchoCm` (y `altoCm`) en `targets.js`. La pizarra 3D se adapta sola al tamaño.
+-3. Volvé a compilar o recargá la app.
++1. Entrá al compilador oficial de MindAR: <https://hiukim.github.io/mind-ar-js-doc/tools/compile>
++2. Subí las 3 imágenes de `assets/targets/` **en este orden** (el orden es el número de cada página para la app):
++   1. `pagina_barcelona.jpg`
++   2. `pagina_liverpool.jpg`
++   3. `pagina_inter.jpg`
++3. Tocá **Start**, esperá y descargá el archivo `targets.mind`.
++4. Guardalo en `docs/ar/targets.mind`, hacé commit y push.
+ 
+-Las imágenes de prueba que ya están en el repo también aparecen en el Word del fanzine con el tamaño correcto: se puede imprimir y probar la app antes de tener las imágenes finales.
++Si cambian un dibujo del fanzine, se repite este paso con la imagen nueva (la misma que se imprime).
++Con WebAR no hace falta medir el tamaño impreso: el reconocimiento se ajusta solo.
+ 
+-**Qué hace a un buen marcador:** mucho detalle y contraste, nada simétrico, sin fondos lisos ni patrones que se repitan, papel mate. Un dibujo con texto funciona mucho mejor que una foto de pasto verde.
++**Qué hace a un buen marcador:** mucho detalle y contraste, nada simétrico, sin fondos lisos ni patrones que se repitan, papel mate.
+ 
+ ## Cambiar las jugadas
+ 
+-Las tres jugadas están en [`src/RA/jugadas.js`](src/RA/jugadas.js), en coordenadas de pizarra (de -1 a 1), con la posición inicial de cada ficha, sus movimientos (cuándo arranca y cuánto dura) y los textos que aparecen. No hace falta tocar nada más.
++Las tres jugadas están en [`docs/ar/jugadas.js`](docs/ar/jugadas.js), en coordenadas de pizarra (de -1 a 1): posición inicial de cada ficha, sus movimientos (cuándo arranca y cuánto dura) y los textos. Se guarda, se hace push y la app ya muestra el cambio (no hace falta recompilar).
+ 
+ ## Estructura
+ 
+ ```
+ App.js                      Navegación (Inicio → Cámara)
+ src/
++  config.js                 Dirección de la página de RA
+   tema.js                   Colores de la app
+   pantallas/
+     homepage.js             Pantalla de bienvenida con "Iniciar experiencia"
+-    camerapage.js           Permiso de cámara + visor de RA + interfaz superpuesta
+-  RA/
+-    targets.js              ★ Registro de imágenes (marcadores)
+-    jugadas.js              ★ Las 3 jugadas (posiciones, tiempos y textos)
+-    recursos.js             Colores 3D y registro de animaciones
+-    EscenaFanzine.js        Escena de RA con los 3 marcadores
+-    marcadores/
+-      PizarraTactica.js     Pizarra 3D animada (una por equipo)
+-    componentes/            Piezas reutilizables (botón y texto 3D)
+-assets/
+-  targets/                  Imágenes que reconoce la cámara
++    camerapage.js           Permiso de cámara + WebView con la RA
++docs/ar/                    Página de RA (se publica con GitHub Pages)
++  index.html                Escena MindAR + interfaz
++  pizarra.js                Componente A-Frame: cancha, fichas y animación
++  jugadas.js                ★ Las 3 jugadas
++  targets.mind              ★ Imágenes registradas (se genera, ver arriba)
++assets/targets/             Imágenes de las páginas con RA (las mismas del fanzine)
++eas.json                    Perfiles de compilación (development y preview)
+ ```
+ 
+-## Ajustes finos
+-
+-- **Letras 3D muy grandes o muy chicas:** cambiá `ESCALA_TEXTO` en `src/RA/componentes/TextoRA.js`.
+-- **No reconoce la página:** más luz, sin reflejos, acercá el celular a 15–20 cm, y revisá que `anchoCm` coincida con lo impreso.
+-
+ ## Versiones
+ 
+-Expo SDK 57 · React Native 0.86 · `@reactvision/react-viro` 3.1.1 (la última compatible con RN 0.86; desde la 3.2 pide RN 0.88 / Expo 58).
+-`@viro-community/react-viro` ya no se mantiene y no funciona con la New Architecture de React Native, por eso se reemplazó.
++Expo SDK 57 · React Native 0.86 · react-native-webview · MindAR 1.2.5 · A-Frame 1.5.0
+diff --git a/app.json b/app.json
+index 919530e..b566954 100644
+--- a/app.json
++++ b/app.json
+@@ -23,26 +23,14 @@
+         "foregroundImage": "./assets/android-icon-foreground.png",
+         "backgroundImage": "./assets/android-icon-background.png",
+         "monochromeImage": "./assets/android-icon-monochrome.png"
+-      }
++      },
++      "permissions": [
++        "android.permission.CAMERA"
++      ]
+     },
+     "web": {
+       "favicon": "./assets/favicon.png"
+     },
+-    "plugins": [
+-      [
+-        "@reactvision/react-viro",
+-        {
+-          "ios": {
+-            "cameraUsagePermission": "Se requiere acceso a la cámara para escanear las páginas del fanzine."
+-          },
+-          "android": {
+-            "xRMode": [
+-              "AR"
+-            ]
+-          }
+-        }
+-      ]
+-    ],
+     "backgroundColor": "#0a0e14",
+     "extra": {
+       "eas": {
+diff --git a/docs/ar/index.html b/docs/ar/index.html
+new file mode 100644
+index 0000000..d51edc1
+--- /dev/null
++++ b/docs/ar/index.html
+@@ -0,0 +1,128 @@
++<!DOCTYPE html>
++<html lang="es">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
++  <title>Fanzine Fútbol · Realidad Aumentada</title>
++  <!--
++    WebAR con MindAR (reconocimiento de imágenes) + A-Frame (3D).
++    Funciona en el navegador del celular y dentro de la app (WebView),
++    sin necesitar ARCore.
++
++    REGISTRO DE IMÁGENES: las páginas que reconoce la cámara están en
++    targets.mind, compilado con la herramienta oficial de MindAR a partir de
++    assets/targets/ en este orden:
++      0 = pagina_barcelona.jpg · 1 = pagina_liverpool.jpg · 2 = pagina_inter.jpg
++    (ver README.md, sección "Registrar las imágenes").
++  -->
++  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
++  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
++  <script src="jugadas.js"></script>
++  <script src="pizarra.js"></script>
++  <style>
++    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, Arial, sans-serif; }
++    #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; }
++    .chip { align-self: flex-end; background: rgba(10,14,20,.8); color: #fff; padding: 8px 14px; border-radius: 20px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
++    .punto { width: 9px; height: 9px; border-radius: 50%; background: #9aa5b1; }
++    .chip.ok .punto { background: #00cc66; }
++    .panel { background: rgba(10,14,20,.85); border: 1px solid #243247; border-radius: 12px; padding: 12px 14px; color: #fff; }
++    .titulo { font-weight: 900; letter-spacing: 1px; color: #00cc66; font-size: 13px; }
++    .texto { font-size: 17px; font-weight: 700; min-height: 1.4em; margin: 4px 0 10px; color: #ffd23f; }
++    .ayuda { font-size: 13px; color: #d3dde8; line-height: 1.4; }
++    button { pointer-events: auto; font: 700 15px system-ui, Arial, sans-serif; letter-spacing: 1px; background: #00cc66; color: #0a0e14; border: 0; border-radius: 10px; padding: 12px 18px; min-height: 44px; }
++    button:disabled { background: #243247; color: #9aa5b1; }
++    #aviso { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #fff; background: #0a0e14; }
++    #aviso b { font-size: 20px; }
++    #aviso span { color: #d3dde8; font-size: 15px; line-height: 1.45; max-width: 34ch; }
++    .girando { width: 38px; height: 38px; border: 4px solid #243247; border-top-color: #00cc66; border-radius: 50%; animation: gira 1s linear infinite; }
++    @keyframes gira { to { transform: rotate(360deg); } }
++  </style>
++</head>
++<body>
++  <div id="aviso">
++    <div class="girando"></div>
++    <b>Preparando la cámara…</b>
++    <span>Si el celular pregunta, permití usar la cámara.</span>
++  </div>
++
++  <div id="hud">
++    <div class="chip" id="chip"><span class="punto"></span><span id="estado">Buscando página…</span></div>
++    <div class="panel">
++      <div class="titulo" id="titulo">APUNTÁ A LAS PÁGINAS 2, 4 O 6</div>
++      <div class="texto" id="texto"></div>
++      <div style="display:flex; gap:12px; align-items:center">
++        <button id="repetir" disabled>REPETIR</button>
++        <div class="ayuda">Acercá el celular a 15–20 cm. Tocá una ficha para seguirla.</div>
++      </div>
++    </div>
++  </div>
++
++  <a-scene
++    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001"
++    color-space="sRGB"
++    renderer="colorManagement: true; antialias: true"
++    vr-mode-ui="enabled: false"
++    device-orientation-permission-ui="enabled: false">
++    <a-camera position="0 0 0" look-controls="enabled: false" cursor="fuse: false; rayOrigin: mouse" raycaster="far: 10000; objects: .tocable"></a-camera>
++    <a-entity mindar-image-target="targetIndex: 0" pizarra="id: barcelona"></a-entity>
++    <a-entity mindar-image-target="targetIndex: 1" pizarra="id: liverpool"></a-entity>
++    <a-entity mindar-image-target="targetIndex: 2" pizarra="id: inter"></a-entity>
++  </a-scene>
++
++  <script>
++    (function () {
++      const PAGINAS = {
++        barcelona: 'Pág. 2 · Barça de Guardiola',
++        liverpool: 'Pág. 4 · Liverpool de Klopp',
++        inter: 'Pág. 6 · Inter de Herrera',
++      };
++      const $ = (id) => document.getElementById(id);
++      let activa = null;
++      let listo = false;
++
++      // Avisa a la app (si la página está dentro del WebView)
++      const avisarApp = (datos) => window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify(datos));
++
++      function mostrarAviso(titulo, detalle, cargando) {
++        $('aviso').innerHTML = (cargando ? '<div class="girando"></div>' : '') + '<b></b><span></span>';
++        $('aviso').querySelector('b').textContent = titulo;
++        $('aviso').querySelector('span').textContent = detalle;
++        $('aviso').style.display = 'flex';
++      }
++
++      window.HUD = {
++        encontrada(pizarra) {
++          activa = pizarra;
++          $('chip').classList.add('ok');
++          $('estado').textContent = PAGINAS[pizarra.data.id];
++          $('titulo').textContent = pizarra.jugada.titulo;
++          $('repetir').disabled = false;
++          avisarApp({ tipo: 'pagina', id: pizarra.data.id });
++        },
++        perdida(pizarra) {
++          if (activa !== pizarra) return;
++          $('chip').classList.remove('ok');
++          $('estado').textContent = 'Buscando página…';
++        },
++        texto(pizarra, txt) {
++          if (activa === pizarra) $('texto').textContent = txt;
++        },
++      };
++
++      $('repetir').addEventListener('click', () => activa && activa.reiniciar());
++
++      const escena = document.querySelector('a-scene');
++      escena.addEventListener('arReady', () => { listo = true; $('aviso').style.display = 'none'; avisarApp({ tipo: 'listo' }); });
++      escena.addEventListener('arError', () => {
++        mostrarAviso('No se pudo abrir la cámara', 'Revisá que la app o el navegador tengan permiso de cámara y volvé a intentar.');
++        avisarApp({ tipo: 'error', error: 'camara' });
++      });
++      // Si falta targets.mind (imágenes sin registrar) MindAR falla al cargarlo
++      window.addEventListener('unhandledrejection', () => {
++        if (listo) return;
++        mostrarAviso('Faltan las imágenes registradas', 'No se pudo cargar targets.mind. Revisá que esté en docs/ar/ (ver README).');
++      });
++    })();
++  </script>
++</body>
++</html>
+diff --git a/src/RA/jugadas.js b/docs/ar/jugadas.js
+similarity index 98%
+rename from src/RA/jugadas.js
+rename to docs/ar/jugadas.js
+index 8756d70..cfef78f 100644
+--- a/src/RA/jugadas.js
++++ b/docs/ar/jugadas.js
+@@ -12,9 +12,10 @@
+  * textos: lo que se lee sobre la cancha en cada momento (t en ms).
+  *
+  * Para cambiar una jugada alcanza con tocar los números de este archivo.
++ * Lo usa la página de RA (docs/ar/index.html) a través de pizarra.js.
+  */
+ 
+-export const JUGADAS = {
++window.JUGADAS = {
+   // ---------------------------------------------------------------- Barça
+   barcelona: {
+     titulo: 'JUEGO DE POSICIÓN',
+diff --git a/docs/ar/pizarra.js b/docs/ar/pizarra.js
+new file mode 100644
+index 0000000..66266b0
+--- /dev/null
++++ b/docs/ar/pizarra.js
+@@ -0,0 +1,127 @@
++/**
++ * Componente A-Frame "pizarra": dibuja la cancha 3D sobre una página del
++ * fanzine y anima la jugada que está en jugadas.js.
++ *
++ * MindAR pone el centro de la imagen en (0, 0, 0). La imagen mide 1 de ancho
++ * y 0,75 de alto (es 4:3). El eje Z sale del papel hacia la cámara.
++ */
++(function () {
++  const ALTO_IMG = 0.75;
++  const COLORES = {
++    granate: '#a50044',
++    rojo: '#e5484d',
++    azul: '#1f4fd1',
++    rival: '#c9ced6',
++    resaltado: '#ffd23f',
++    cesped: '#14703c',
++    blanco: '#ffffff',
++  };
++
++  // Coordenadas de pizarra (-1..1) → coordenadas de la imagen
++  const aImagen = ([x, z]) => [x * 0.5 * 0.9, -z * (ALTO_IMG / 2) * 0.9];
++
++  const suave = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
++
++  // Posición de una ficha en el instante t (ms) según sus pasos
++  function posicion(def, t) {
++    let actual = def.desde;
++    for (const paso of def.pasos || []) {
++      if (t < paso.t) return actual;
++      if (t < paso.t + paso.d) {
++        const k = suave((t - paso.t) / paso.d);
++        return [actual[0] + (paso.a[0] - actual[0]) * k, actual[1] + (paso.a[1] - actual[1]) * k];
++      }
++      actual = paso.a;
++    }
++    return actual;
++  }
++
++  function crear(padre, tag, attrs) {
++    const el = document.createElement(tag);
++    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
++    padre.appendChild(el);
++    return el;
++  }
++
++  const plano = (padre, x, y, w, h, z = 0.006, color = COLORES.blanco) =>
++    crear(padre, 'a-plane', { position: `${x} ${y} ${z}`, width: w, height: h, material: `color: ${color}; shader: flat` });
++
++  AFRAME.registerComponent('pizarra', {
++    schema: { id: { type: 'string' } },
++
++    init() {
++      const jugada = window.JUGADAS[this.data.id];
++      this.jugada = jugada;
++      this.inicio = null;
++      this.ultimoTexto = -1;
++      this.piezas = [];
++      const raiz = this.el;
++
++      // Cancha (tapa la imagen para que la jugada se lea bien)
++      crear(raiz, 'a-plane', {
++        position: '0 0 0.003', width: 1, height: ALTO_IMG,
++        material: `color: ${COLORES.cesped}; shader: flat; opacity: 0.92; transparent: true`,
++      });
++      const w = 0.47, h = ALTO_IMG / 2 - 0.02, g = 0.006;
++      plano(raiz, 0, h, w * 2, g); plano(raiz, 0, -h, w * 2, g);
++      plano(raiz, -w, 0, g, h * 2); plano(raiz, w, 0, g, h * 2);
++      plano(raiz, 0, 0, w * 2, g);
++      crear(raiz, 'a-ring', { position: '0 0 0.006', 'radius-inner': 0.06, 'radius-outer': 0.066, material: 'color: #fff; shader: flat' });
++      for (const s of [1, -1]) {
++        plano(raiz, 0, s * (h - 0.06), 0.3, g); // línea del área
++        plano(raiz, -0.15, s * (h - 0.03), g, 0.06);
++        plano(raiz, 0.15, s * (h - 0.03), g, 0.06);
++        crear(raiz, 'a-box', { position: `0 ${s * (h + 0.01)} 0.03`, width: 0.14, height: 0.012, depth: 0.06, material: 'color: #fff; shader: flat' });
++      }
++
++      // Fichas: propias del color del equipo, rivales grises
++      for (const grupo of ['fichas', 'rivales']) {
++        for (const [nombre, def] of Object.entries(jugada[grupo])) {
++          const color = grupo === 'fichas' ? COLORES[jugada.equipo] : COLORES.rival;
++          const [x, y] = aImagen(def.desde);
++          const el = crear(raiz, 'a-box', {
++            class: 'tocable', position: `${x} ${y} 0.075`, width: 0.07, height: 0.07, depth: 0.14,
++            material: `color: ${color}; shader: flat`,
++          });
++          // Tocar una ficha la resalta en amarillo (y otra vez la vuelve a su color)
++          let resaltada = false;
++          el.addEventListener('click', () => {
++            resaltada = !resaltada;
++            el.setAttribute('material', 'color', resaltada ? COLORES.resaltado : color);
++          });
++          this.piezas.push({ el, def, z: 0.075 });
++        }
++      }
++      const [bx, by] = aImagen(jugada.pelota.desde);
++      const pelota = crear(raiz, 'a-sphere', { position: `${bx} ${by} 0.03`, radius: 0.028, material: 'color: #fff; shader: flat' });
++      this.piezas.push({ el: pelota, def: jugada.pelota, z: 0.03 });
++
++      raiz.addEventListener('targetFound', () => {
++        window.HUD && window.HUD.encontrada(this);
++        if (this.inicio === null) this.reiniciar();
++      });
++      raiz.addEventListener('targetLost', () => window.HUD && window.HUD.perdida(this));
++    },
++
++    reiniciar() {
++      this.inicio = performance.now();
++      this.ultimoTexto = -1;
++    },
++
++    tick() {
++      if (this.inicio === null) return;
++      const t = performance.now() - this.inicio;
++      for (const p of this.piezas) {
++        const [x, y] = aImagen(posicion(p.def, t));
++        p.el.object3D.position.set(x, y, p.z);
++      }
++      // Texto que explica el momento de la jugada
++      let i = -1;
++      this.jugada.textos.forEach((tx, k) => { if (t >= tx.t) i = k; });
++      if (i !== this.ultimoTexto) {
++        this.ultimoTexto = i;
++        window.HUD && window.HUD.texto(this, i >= 0 ? this.jugada.textos[i].texto : '');
++      }
++    },
++  });
++})();
+diff --git a/eas.json b/eas.json
+index 4fd51c2..b0cb543 100644
+--- a/eas.json
++++ b/eas.json
+@@ -3,7 +3,15 @@
+     "development": {
+       "developmentClient": true,
+       "distribution": "internal",
+-      "android": { "buildType": "apk" }
++      "android": {
++        "buildType": "apk"
++      }
++    },
++    "preview": {
++      "distribution": "internal",
++      "android": {
++        "buildType": "apk"
++      }
+     }
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/package.json b/package.json
+index d59009d..f0253c8 100644
+--- a/package.json
++++ b/package.json
+@@ -5,7 +5,6 @@
+   "dependencies": {
+     "@react-navigation/native": "^7.3.18",
+     "@react-navigation/native-stack": "^7.18.10",
+-    "@reactvision/react-viro": "3.1.1",
+     "expo": "~57.0.19",
+     "expo-dev-client": "~57.0.22",
+     "expo-status-bar": "~57.0.1",
+diff --git a/src/RA/EscenaFanzine.js b/src/RA/EscenaFanzine.js
+deleted file mode 100644
+index fb9ddee..0000000
+--- a/src/RA/EscenaFanzine.js
++++ /dev/null
+@@ -1,36 +0,0 @@
+-import React from 'react';
+-import { ViroAmbientLight, ViroARScene, ViroTrackingStateConstants } from '@reactvision/react-viro';
+-
+-// Importar estos dos archivos registra las imágenes, colores y animaciones
+-import './targets';
+-import './recursos';
+-
+-import PizarraTactica from './marcadores/PizarraTactica';
+-
+-/**
+- * Escena de RA: una pizarra táctica por cada página aumentada del fanzine.
+- * Se comunica con la pantalla de cámara (camerapage.js) a través de
+- * viroAppProps: onEstado(texto) y onPagina(id).
+- */
+-export default function EscenaFanzine(props) {
+-  const app = props.sceneNavigator?.viroAppProps ?? {};
+-
+-  const onTracking = (estado) => {
+-    if (estado === ViroTrackingStateConstants.TRACKING_NORMAL) {
+-      app.onEstado?.('Apuntá a una página con el sello RA');
+-    } else {
+-      app.onEstado?.('Preparando la cámara… mové el celular despacio');
+-    }
+-  };
+-
+-  const onEncontrado = (id) => app.onPagina?.(id);
+-
+-  return (
+-    <ViroARScene onTrackingUpdated={onTracking}>
+-      <ViroAmbientLight color="#ffffff" />
+-      <PizarraTactica id="barcelona" onEncontrado={onEncontrado} />
+-      <PizarraTactica id="liverpool" onEncontrado={onEncontrado} />
+-      <PizarraTactica id="inter" onEncontrado={onEncontrado} />
+-    </ViroARScene>
+-  );
+-}
+diff --git a/src/RA/componentes/BotonRA.js b/src/RA/componentes/BotonRA.js
+deleted file mode 100644
+index a925e04..0000000
+--- a/src/RA/componentes/BotonRA.js
++++ /dev/null
+@@ -1,16 +0,0 @@
+-import React from 'react';
+-import { ViroNode, ViroQuad } from '@reactvision/react-viro';
+-import TextoRA from './TextoRA';
+-
+-/**
+- * Botón virtual que aparece "acostado" sobre la hoja y responde al toque.
+- * position: [x, y, z] en metros sobre el marcador.
+- */
+-export default function BotonRA({ texto, onPress, position, ancho = 0.05, alto = 0.014, material = 'boton' }) {
+-  return (
+-    <ViroNode position={position} rotation={[-90, 0, 0]}>
+-      <ViroQuad width={ancho} height={alto} materials={[material]} onClick={onPress} />
+-      <TextoRA texto={texto} ancho={ancho} alto={alto} tamanio={18} position={[0, 0, 0.0005]} onClick={onPress} />
+-    </ViroNode>
+-  );
+-}
+diff --git a/src/RA/componentes/TextoRA.js b/src/RA/componentes/TextoRA.js
+deleted file mode 100644
+index f3e0fb7..0000000
+--- a/src/RA/componentes/TextoRA.js
++++ /dev/null
+@@ -1,27 +0,0 @@
+-import React from 'react';
+-import { ViroText } from '@reactvision/react-viro';
+-
+-// Tamaño del texto 3D. Si en el celular las letras se ven muy grandes o muy
+-// chicas, ajustá sólo este número (más chico = letras más chicas).
+-export const ESCALA_TEXTO = 0.05;
+-
+-/**
+- * Texto 3D medido en metros reales: ancho y alto son el tamaño de la caja
+- * sobre la hoja (por ejemplo 0.06 = 6 cm).
+- */
+-export default function TextoRA({ texto, ancho, alto, tamanio = 24, color = '#ffffff', escala = 1, ...resto }) {
+-  const s = ESCALA_TEXTO * escala;
+-  return (
+-    <ViroText
+-      text={texto}
+-      width={ancho / s}
+-      height={alto / s}
+-      scale={[s, s, s]}
+-      textAlign="center"
+-      textAlignVertical="center"
+-      textClipMode="None"
+-      style={{ fontFamily: 'Arial', fontSize: tamanio, color, fontWeight: 'bold' }}
+-      {...resto}
+-    />
+-  );
+-}
+diff --git a/src/RA/marcadores/PizarraTactica.js b/src/RA/marcadores/PizarraTactica.js
+deleted file mode 100644
+index c14537c..0000000
+--- a/src/RA/marcadores/PizarraTactica.js
++++ /dev/null
+@@ -1,120 +0,0 @@
+-import React, { useEffect, useState } from 'react';
+-import { ViroARImageMarker, ViroBox, ViroNode, ViroQuad, ViroSphere } from '@reactvision/react-viro';
+-import { medidas } from '../targets';
+-import { JUGADAS } from '../jugadas';
+-import { aMetros, nombreAnimacion } from '../recursos';
+-import BotonRA from '../componentes/BotonRA';
+-import TextoRA from '../componentes/TextoRA';
+-
+-/**
+- * Una pizarra táctica 3D que aparece sobre la página del fanzine.
+- * Sirve para los 3 equipos: la jugada sale de jugadas.js según el "id".
+- *
+- * Interacción:
+- *  - Tocar una ficha la resalta en amarillo (para seguir a un jugador).
+- *  - REPETIR vuelve a mostrar la jugada desde el principio.
+- */
+-export default function PizarraTactica({ id, onEncontrado }) {
+-  const jugada = JUGADAS[id];
+-  const { ancho, alto } = medidas(id);
+-  const k = ancho / 0.1; // escala respecto de una imagen de 10 cm
+-
+-  const [visible, setVisible] = useState(false);
+-  const [repeticion, setRepeticion] = useState(0);
+-  const [resaltada, setResaltada] = useState(null);
+-  const [texto, setTexto] = useState('');
+-
+-  // Textos que acompañan la jugada (se reprograman en cada repetición)
+-  useEffect(() => {
+-    if (!visible) return undefined;
+-    const timers = jugada.textos.map(({ t, texto: tx }) => setTimeout(() => setTexto(tx), t));
+-    return () => timers.forEach(clearTimeout);
+-  }, [visible, repeticion, jugada]);
+-
+-  const altoFicha = 0.018 * k;
+-  const ladoFicha = 0.008 * k;
+-  const yFicha = altoFicha / 2 + 0.002;
+-  const w = ancho / 2;
+-  const h = alto / 2;
+-
+-  const linea = (x, z, lx, lz, key) => (
+-    <ViroBox key={key} position={[x, 0.0025, z]} scale={[lx, 0.0004, lz]} materials={['blanco']} />
+-  );
+-
+-  const ficha = (grupo, pieza, def) => {
+-    const [x, z] = aMetros(id, def.desde);
+-    const clave = `${grupo}-${pieza}`;
+-    const color = resaltada === clave ? 'amarillo' : grupo === 'fichas' ? jugada.equipo : 'gris';
+-    return (
+-      <ViroBox
+-        key={clave}
+-        position={[x, yFicha, z]}
+-        scale={[ladoFicha, altoFicha, ladoFicha]}
+-        materials={[color]}
+-        onClick={() => setResaltada((r) => (r === clave ? null : clave))}
+-        animation={
+-          def.pasos ? { name: nombreAnimacion(id, grupo, pieza), run: visible, loop: false } : undefined
+-        }
+-      />
+-    );
+-  };
+-
+-  const [px, pz] = aMetros(id, jugada.pelota.desde);
+-
+-  return (
+-    <ViroARImageMarker
+-      target={id}
+-      onAnchorFound={() => {
+-        setVisible(true);
+-        onEncontrado?.(id);
+-      }}
+-    >
+-      <ViroNode visible={visible}>
+-        {/* Cancha: tapa la imagen para que se lea bien la jugada */}
+-        <ViroQuad position={[0, 0.001, 0]} rotation={[-90, 0, 0]} width={ancho} height={alto} materials={['cesped']} />
+-        {linea(0, 0, ancho * 0.94, 0.0008, 'medio')}
+-        {linea(-w * 0.94, 0, 0.0008, alto * 0.94, 'izq')}
+-        {linea(w * 0.94, 0, 0.0008, alto * 0.94, 'der')}
+-        {linea(0, -h * 0.94, ancho * 0.94, 0.0008, 'fondo1')}
+-        {linea(0, h * 0.94, ancho * 0.94, 0.0008, 'fondo2')}
+-        <ViroBox position={[0, 0.005 * k, -h - 0.001]} scale={[0.024 * k, 0.008 * k, 0.0015]} materials={['blanco']} />
+-        <ViroBox position={[0, 0.005 * k, h + 0.001]} scale={[0.024 * k, 0.008 * k, 0.0015]} materials={['blanco']} />
+-
+-        <TextoRA texto={jugada.titulo} ancho={ancho} alto={0.012 * k} tamanio={28} escala={k} position={[0, 0.03 * k, -h]} />
+-        <TextoRA
+-          texto={texto}
+-          ancho={ancho * 1.2}
+-          alto={0.01 * k}
+-          tamanio={20}
+-          escala={k * 0.8}
+-          color="#ffd23f"
+-          position={[0, 0.018 * k, -h - 0.004]}
+-        />
+-
+-        <BotonRA
+-          texto="REPETIR"
+-          onPress={() => setRepeticion((n) => n + 1)}
+-          position={[0, 0.004, h + 0.009 * k]}
+-          ancho={0.04 * k}
+-          alto={0.012 * k}
+-        />
+-
+-        {/*
+-          Fichas y pelota al final y dentro de un nodo con "key":
+-          al cambiar la key se vuelven a crear en su posición inicial
+-          y la animación arranca de nuevo.
+-        */}
+-        <ViroNode key={`jugada-${repeticion}`}>
+-          {Object.entries(jugada.fichas).map(([pieza, def]) => ficha('fichas', pieza, def))}
+-          {Object.entries(jugada.rivales).map(([pieza, def]) => ficha('rivales', pieza, def))}
+-          <ViroSphere
+-            position={[px, 0.004 * k, pz]}
+-            radius={0.0035 * k}
+-            materials={['blanco']}
+-            animation={{ name: nombreAnimacion(id, 'pelota', 'pelota'), run: visible, loop: false }}
+-          />
+-        </ViroNode>
+-      </ViroNode>
+-    </ViroARImageMarker>
+-  );
+-}
+diff --git a/src/RA/recursos.js b/src/RA/recursos.js
+deleted file mode 100644
+index ab4630d..0000000
+--- a/src/RA/recursos.js
++++ /dev/null
+@@ -1,66 +0,0 @@
+-import { ViroAnimations, ViroMaterials } from '@reactvision/react-viro';
+-import { JUGADAS } from './jugadas';
+-import { medidas } from './targets';
+-
+-/**
+- * Materiales (colores) y animaciones de las pizarras de RA.
+- * Se registran una sola vez, al importar este archivo.
+- *
+- * Coordenadas sobre cada marcador (en metros):
+- *   X = ancho de la imagen (izquierda -, derecha +)
+- *   Y = hacia arriba, saliendo del papel
+- *   Z = alto de la imagen (arriba de la hoja -, abajo +)
+- */
+-
+-ViroMaterials.createMaterials({
+-  granate: { diffuseColor: '#a50044', lightingModel: 'Constant' },
+-  rojo: { diffuseColor: '#e5484d', lightingModel: 'Constant' },
+-  azul: { diffuseColor: '#1f4fd1', lightingModel: 'Constant' },
+-  gris: { diffuseColor: '#c9ced6', lightingModel: 'Constant' },
+-  amarillo: { diffuseColor: '#ffd23f', lightingModel: 'Constant' },
+-  blanco: { diffuseColor: '#ffffff', lightingModel: 'Constant' },
+-  cesped: { diffuseColor: 'rgba(20, 110, 60, 0.9)', lightingModel: 'Constant' },
+-  boton: { diffuseColor: 'rgba(10, 14, 20, 0.85)', lightingModel: 'Constant' },
+-});
+-
+-// Pasa coordenadas de pizarra (-1..1) a metros sobre la imagen
+-export function aMetros(id, [x, z]) {
+-  const { ancho, alto } = medidas(id);
+-  return [x * (ancho / 2) * 0.9, z * (alto / 2) * 0.9];
+-}
+-
+-// Nombre de la animación (cadena de pasos) de una ficha
+-export const nombreAnimacion = (id, grupo, pieza) => `${id}_${grupo}_${pieza}`;
+-
+-// Convierte la lista de pasos de una ficha en animaciones de Viro.
+-// Cada paso espera (delay) desde que terminó el anterior hasta su "t".
+-function registrarPasos(id, grupo, pieza, pasos) {
+-  if (!pasos || pasos.length === 0) return;
+-  const animaciones = {};
+-  const cadena = [];
+-  let fin = 0;
+-  pasos.forEach((paso, i) => {
+-    const [x, z] = aMetros(id, paso.a);
+-    const nombre = `${nombreAnimacion(id, grupo, pieza)}_${i}`;
+-    animaciones[nombre] = {
+-      properties: { positionX: x, positionZ: z },
+-      duration: paso.d,
+-      delay: Math.max(0, paso.t - fin),
+-      easing: 'EaseInEaseOut',
+-    };
+-    cadena.push(nombre);
+-    fin = Math.max(fin, paso.t) + paso.d;
+-  });
+-  // un array dentro de otro = los pasos se ejecutan uno después del otro
+-  animaciones[nombreAnimacion(id, grupo, pieza)] = [cadena];
+-  ViroAnimations.registerAnimations(animaciones);
+-}
+-
+-for (const [id, jugada] of Object.entries(JUGADAS)) {
+-  for (const grupo of ['fichas', 'rivales']) {
+-    for (const [pieza, def] of Object.entries(jugada[grupo])) {
+-      registrarPasos(id, grupo, pieza, def.pasos);
+-    }
+-  }
+-  registrarPasos(id, 'pelota', 'pelota', jugada.pelota.pasos);
+-}
+diff --git a/src/RA/targets.js b/src/RA/targets.js
+deleted file mode 100644
+index cbb2d54..0000000
+--- a/src/RA/targets.js
++++ /dev/null
+@@ -1,63 +0,0 @@
+-import { ViroARTrackingTargets } from '@reactvision/react-viro';
+-
+-/**
+- * REGISTRO DE IMÁGENES (MARCADORES)
+- * ---------------------------------------------------------------------------
+- * La app sólo reconoce las imágenes que están registradas acá ANTES de abrir
+- * la cámara. Para cada página del fanzine con Realidad Aumentada:
+- *
+- *  1. Guardá la MISMA imagen que vas a imprimir en assets/targets/
+- *     (mismo nombre de archivo que figura abajo, o cambiá el require).
+- *  2. Imprimí el fanzine y medí con una regla el ANCHO de la imagen ya
+- *     impresa. Ponelo en anchoCm (y el alto en altoCm).
+- *
+- * El fanzine es un mini-zine (A4 doblada en 8), así que las imágenes miden
+- * 5,6 × 4,2 cm. Si imprimís la hoja achicada, medí y corregí estos números.
+- *
+- * Consejos para que el celular la reconozca:
+- *  - Mucho detalle y contraste (dibujos, texto, texturas).
+- *    Evitá fondos lisos, degradés y patrones que se repiten.
+- *  - Que no sea simétrica. Una cancha dibujada sola NO sirve: es simétrica
+- *    y casi lisa. Sumale escudo, nombres, flechas, garabatos, texto.
+- *  - Mínimo 480 px de ancho (ideal 1000 px o más). Papel mate.
+- */
+-export const MARCADORES = {
+-  barcelona: {
+-    nombre: 'Barça de Guardiola',
+-    pagina: 2,
+-    imagen: require('../../assets/targets/pagina_barcelona.jpg'),
+-    anchoCm: 5.6,
+-    altoCm: 4.2,
+-  },
+-  liverpool: {
+-    nombre: 'Liverpool de Klopp',
+-    pagina: 4,
+-    imagen: require('../../assets/targets/pagina_liverpool.jpg'),
+-    anchoCm: 5.6,
+-    altoCm: 4.2,
+-  },
+-  inter: {
+-    nombre: 'Inter de Herrera',
+-    pagina: 6,
+-    imagen: require('../../assets/targets/pagina_inter.jpg'),
+-    anchoCm: 5.6,
+-    altoCm: 4.2,
+-  },
+-};
+-
+-// Viro trabaja en metros: 5,6 cm = 0.056 m
+-export const medidas = (id) => ({
+-  ancho: MARCADORES[id].anchoCm / 100,
+-  alto: MARCADORES[id].altoCm / 100,
+-});
+-
+-const targets = {};
+-for (const [id, m] of Object.entries(MARCADORES)) {
+-  targets[id] = {
+-    source: m.imagen,
+-    orientation: 'Up',
+-    physicalWidth: m.anchoCm / 100,
+-  };
+-}
+-
+-ViroARTrackingTargets.createTargets(targets);
+diff --git a/src/config.js b/src/config.js
+new file mode 100644
+index 0000000..6c11780
+--- /dev/null
++++ b/src/config.js
+@@ -0,0 +1,4 @@
++// Dirección de la página de Realidad Aumentada (carpeta docs/ar del repo,
++// publicada con GitHub Pages). Si el repo cambia de dueño o de nombre,
++// se cambia sólo esta línea.
++export const URL_RA = 'https://fern490.github.io/fanzine-dds/ar/';
+diff --git a/src/pantallas/camerapage.js b/src/pantallas/camerapage.js
+index 0f00564..d6ae0fb 100644
+--- a/src/pantallas/camerapage.js
++++ b/src/pantallas/camerapage.js
+@@ -10,16 +10,19 @@ import {
+   View,
+ } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+-import { ViroARSceneNavigator } from '@reactvision/react-viro';
+-import EscenaFanzine from '../RA/EscenaFanzine';
+-import { MARCADORES } from '../RA/targets';
++import { WebView } from 'react-native-webview';
++import { URL_RA } from '../config';
+ import { colores } from '../tema';
+ 
+ /**
+- * Pide permiso de cámara.
+- * - Android: hay que pedirlo en tiempo de ejecución.
+- * - iOS: ARKit muestra el cartel solo, con el texto de app.json
+- *   (cameraUsagePermission), la primera vez que se abre la cámara.
++ * Pantalla de Realidad Aumentada.
++ *
++ * La RA corre en una página web (docs/ar/index.html, con MindAR) que se abre
++ * dentro de la app con un WebView. Así funciona en celulares sin ARCore.
++ *
++ * Permisos de cámara:
++ * - Android: la app pide el permiso y el WebView se lo pasa a la página.
++ * - iOS: el sistema pregunta solo, con el texto de app.json.
+  */
+ async function pedirPermisoCamara() {
+   if (Platform.OS !== 'android') return 'concedido';
+@@ -36,8 +39,7 @@ async function pedirPermisoCamara() {
+ 
+ export default function CameraPage({ navigation }) {
+   const [permiso, setPermiso] = useState('pidiendo'); // pidiendo | concedido | denegado | bloqueado
+-  const [estado, setEstado] = useState('Preparando la cámara…');
+-  const [pagina, setPagina] = useState(null);
++  const [errorRed, setErrorRed] = useState(false);
+ 
+   const solicitar = useCallback(async () => {
+     setPermiso('pidiendo');
+@@ -80,34 +82,47 @@ export default function CameraPage({ navigation }) {
+     );
+   }
+ 
+-  const info = pagina ? MARCADORES[pagina] : null;
++  if (errorRed) {
++    return (
++      <SafeAreaView style={styles.centro}>
++        <Text style={styles.tituloCentro}>No se pudo cargar la RA</Text>
++        <Text style={styles.textoCentro}>La Realidad Aumentada necesita conexión a internet. Revisá el Wi-Fi o los datos.</Text>
++        <TouchableOpacity style={styles.boton} onPress={() => setErrorRed(false)}>
++          <Text style={styles.botonTexto}>REINTENTAR</Text>
++        </TouchableOpacity>
++        <TouchableOpacity onPress={() => navigation.goBack()}>
++          <Text style={styles.link}>Volver al inicio</Text>
++        </TouchableOpacity>
++      </SafeAreaView>
++    );
++  }
+ 
+   return (
+     <View style={styles.contenedor}>
+-      <ViroARSceneNavigator
++      <WebView
++        source={{ uri: URL_RA }}
+         style={styles.contenedor}
+-        autofocus
+-        numberOfTrackedImages={2}
+-        initialScene={{ scene: EscenaFanzine }}
+-        viroAppProps={{ onEstado: setEstado, onPagina: setPagina }}
++        javaScriptEnabled
++        domStorageEnabled
++        // cámara dentro del WebView
++        mediaCapturePermissionGrantType="grant"
++        allowsInlineMediaPlayback
++        mediaPlaybackRequiresUserAction={false}
++        startInLoadingState
++        renderLoading={() => (
++          <View style={[styles.centro, StyleSheet.absoluteFill]}>
++            <ActivityIndicator color={colores.verde} size="large" />
++            <Text style={styles.textoCentro}>Cargando la Realidad Aumentada…</Text>
++          </View>
++        )}
++        onError={() => setErrorRed(true)}
++        onHttpError={() => setErrorRed(true)}
+       />
+ 
+-      {/* Interfaz por encima de la cámara */}
+       <SafeAreaView style={styles.overlay} pointerEvents="box-none">
+-        <View style={styles.barra}>
+-          <TouchableOpacity style={styles.volver} onPress={() => navigation.goBack()}>
+-            <Text style={styles.volverTexto}>‹ Volver</Text>
+-          </TouchableOpacity>
+-          <View style={styles.chip}>
+-            <View style={[styles.punto, { backgroundColor: info ? colores.verde : colores.textoSuave }]} />
+-            <Text style={styles.chipTexto}>{info ? `Pág. ${info.pagina} · ${info.nombre}` : 'Buscando página…'}</Text>
+-          </View>
+-        </View>
+-
+-        <View style={styles.ayuda} pointerEvents="none">
+-          <Text style={styles.ayudaTexto}>{estado}</Text>
+-          <Text style={styles.ayudaSub}>Acercá el celular a unos 15–20 cm de la página. Tocá una ficha para resaltarla o REPETIR para volver a verla.</Text>
+-        </View>
++        <TouchableOpacity style={styles.volver} onPress={() => navigation.goBack()}>
++          <Text style={styles.volverTexto}>‹ Volver</Text>
++        </TouchableOpacity>
+       </SafeAreaView>
+     </View>
+   );
+@@ -115,36 +130,9 @@ export default function CameraPage({ navigation }) {
+ 
+ const styles = StyleSheet.create({
+   contenedor: { flex: 1, backgroundColor: '#000' },
+-  overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'space-between' },
+-  barra: {
+-    flexDirection: 'row',
+-    alignItems: 'center',
+-    justifyContent: 'space-between',
+-    paddingHorizontal: 16,
+-    paddingTop: 8,
+-  },
+-  volver: { backgroundColor: 'rgba(10,14,20,0.75)', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20 },
++  overlay: { position: 'absolute', top: 0, left: 0, paddingHorizontal: 14, paddingTop: 8 },
++  volver: { backgroundColor: 'rgba(10,14,20,0.8)', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20 },
+   volverTexto: { color: colores.texto, fontWeight: 'bold' },
+-  chip: {
+-    flexDirection: 'row',
+-    alignItems: 'center',
+-    backgroundColor: 'rgba(10,14,20,0.75)',
+-    paddingVertical: 8,
+-    paddingHorizontal: 12,
+-    borderRadius: 20,
+-  },
+-  punto: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
+-  chipTexto: { color: colores.texto, fontSize: 13, fontWeight: '600' },
+-  ayuda: {
+-    margin: 16,
+-    padding: 14,
+-    borderRadius: 12,
+-    backgroundColor: 'rgba(10,14,20,0.8)',
+-    borderWidth: 1,
+-    borderColor: colores.borde,
+-  },
+-  ayudaTexto: { color: colores.verde, fontWeight: 'bold', fontSize: 14, marginBottom: 4 },
+-  ayudaSub: { color: colores.textoClaro, fontSize: 12, lineHeight: 17 },
+   centro: { flex: 1, backgroundColor: colores.fondo, alignItems: 'center', justifyContent: 'center', padding: 24 },
+   tituloCentro: { color: colores.texto, fontSize: 22, fontWeight: '900', marginBottom: 8, textAlign: 'center' },
+   textoCentro: { color: colores.textoClaro, fontSize: 15, textAlign: 'center', marginTop: 12, lineHeight: 21 },

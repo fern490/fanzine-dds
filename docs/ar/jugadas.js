@@ -12,9 +12,10 @@
  * textos: lo que se lee sobre la cancha en cada momento (t en ms).
  *
  * Para cambiar una jugada alcanza con tocar los números de este archivo.
+ * Lo usa la página de RA (docs/ar/index.html) a través de pizarra.js.
  */
 
-export const JUGADAS = {
+window.JUGADAS = {
   // ---------------------------------------------------------------- Barça
   barcelona: {
     titulo: 'JUEGO DE POSICIÓN',
